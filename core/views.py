@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticatedOrReadOnly, IsAuthenticated
 from .models import Gallery, Post, Comment, PostVote, CommentVote
 from .serializers import GallerySerializer, PostSerializer, CommentSerializer
-from .permissions import IsAuthorOrReadOnly
+from .permissions import IsAuthorOrReadOnly, AllowAnonymousCreate
 from django.utils import timezone
 from datetime import timedelta
 
@@ -16,11 +16,12 @@ class GalleryViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticatedOrReadOnly]
     search_fields = ['slug', 'title']
     ordering_fields = ['created_at', 'title']
+    lookup_field = 'slug'
 
 class PostViewSet(viewsets.ModelViewSet):
     queryset = Post.objects.select_related('gallery', 'author').all().order_by('-created_at')
     serializer_class = PostSerializer
-    permission_classes = [IsAuthenticatedOrReadOnly, IsAuthorOrReadOnly]
+    permission_classes = [AllowAnonymousCreate, IsAuthorOrReadOnly]
     search_fields = ['title', 'content', 'nickname']
     ordering_fields = ['created_at', 'updated_at', 'views', 'recommend']
 
@@ -56,7 +57,7 @@ class PostViewSet(viewsets.ModelViewSet):
 class CommentViewSet(viewsets.ModelViewSet):
     queryset = Comment.objects.select_related('post', 'author', 'parent').all().order_by('created_at')
     serializer_class = CommentSerializer
-    permission_classes = [IsAuthenticatedOrReadOnly, IsAuthorOrReadOnly]
+    permission_classes = [AllowAnonymousCreate, IsAuthorOrReadOnly]
     search_fields = ['content', 'nickname']
     ordering_fields = ['created_at', 'updated_at', 'recommend']
 
